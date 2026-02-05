@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المنصة الإسلامية الجامعة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Tajawal:wght@700;900&family=Lateef&family=Scheherazade+New&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-gradient: linear-gradient(145deg, #d4af37, #f9e29c, #b8860b);
+            --bg-glass: rgba(20, 20, 20, 0.95);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #000;
+            background-image: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.9)), url('https://www.transparenttextures.com/patterns/islamic-art.png');
+            background-attachment: fixed;
+            margin: 0; color: #fff; min-height: 100vh; overflow-x: hidden;
+        }
+
+        /* القائمة الرئيسية */
+        #mainMenu {
+            display: flex; flex-direction: column; align-items: center; 
+            justify-content: center; min-height: 100vh; gap: 15px; padding: 20px;
+        }
+
+        .welcome-logo {
+            font-family: 'Amiri', serif; font-size: clamp(40px, 8vw, 60px);
+            background: var(--gold-gradient); -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; margin-bottom: 20px;
+        }
+
+        .custom-btn {
+            width: 90%; max-width: 400px; padding: 18px;
+            background: var(--bg-glass); border: 1.5px solid var(--gold);
+            border-radius: 50px; color: var(--gold); font-size: 19px; font-weight: 900;
+            cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 12px;
+        }
+
+        /* شريط التحكم العلوي */
+        .top-bar {
+            background: rgba(10, 10, 10, 0.98); backdrop-filter: blur(15px);
+            padding: 15px; display: flex; justify-content: center; align-items: center;
+            gap: 15px; border-bottom: 2px solid var(--gold); 
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .search-container { position: relative; }
+        #surahSearch {
+            height: 45px; width: 220px; background: rgba(30,30,30,0.8);
+            border: 1.5px solid var(--gold); border-radius: 12px;
+            color: var(--gold); padding: 0 15px; outline: none;
+        }
+
+        #suggestions {
+            position: absolute; top: 100%; left: 0; right: 0;
+            background: #111; border: 1.5px solid var(--gold);
+            border-radius: 0 0 12px 12px; max-height: 280px;
+            overflow-y: auto; display: none; z-index: 9999 !important;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8); margin-top: 5px;
+        }
+
+        .suggestion-item { padding: 12px 15px; cursor: pointer; border-bottom: 1px solid #222; text-align: right; }
+        .suggestion-item:hover { background: var(--gold); color: #000; }
+
+        .icon-btn-gold {
+            width: 45px; height: 45px; border-radius: 12px;
+            background: transparent; border: 1.5px solid var(--gold);
+            color: var(--gold); cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+
+        #playPauseBtn {
+            width: 65px; height: 65px; border-radius: 50%;
+            background: var(--gold-gradient); color: #000;
+            border: none; font-size: 26px; cursor: pointer;
+        }
+
+        /* الإعدادات المتطورة */
+        .sidebar {
+            position: fixed; right: -320px; top: 0; width: 300px; height: 100%;
+            background: var(--bg-glass); border-left: 2px solid var(--gold);
+            z-index: 2000; transition: 0.4s; padding: 20px; overflow-y: auto;
+        }
+        .sidebar.open { right: 0; }
+        .sidebar-item { margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 15px; }
+        .sidebar-label { color: var(--gold); display: block; margin-bottom: 10px; font-weight: bold; font-size: 14px; }
+        
+        .control-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .small-btn { 
+            background: #222; border: 1px solid var(--gold); color: #fff; 
+            padding: 8px; border-radius: 5px; cursor: pointer; font-size: 12px;
+        }
+        .small-btn.active { background: var(--gold); color: #000; font-weight: bold; }
+
+        .settings-toggle {
+            position: fixed; right: 20px; bottom: 20px; width: 55px; height: 55px;
+            background: var(--gold-gradient); color: #000; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 24px;
+            cursor: pointer; z-index: 1500;
+        }
+
+        .container { max-width: 950px; margin: 20px auto; padding: 15px; text-align: center; }
+        .ayah-text { font-family: 'Amiri', serif; font-size: 32px; line-height: 2.2; text-align: justify; direction: rtl; }
+        .active-ayah { background: rgba(212, 175, 55, 0.45); border-radius: 10px; padding: 2px 5px; color: #000; font-weight: bold; }
+
+        .section { display: none; }
+        .active { display: block; }
+        
+        select, input[type="range"] { width: 100%; background: #222; color: var(--gold); border: 1px solid var(--gold); border-radius: 5px; padding: 5px; }
+    </style>
+</head>
+<body>
+
+    <div id="mainMenu">
+        <h1 class="welcome-logo">المنصة الإسلامية</h1>
+        <button class="custom-btn" onclick="showSection('quranSection')"><i class="fa-solid fa-book-quran"></i> القرآن الكريم</button>
+        <button class="custom-btn" onclick="alert('قريباً...')"><i class="fa-solid fa-heart"></i> حصن المسلم</button>
+        <button class="custom-btn" onclick="showSection('tasbihSection')"><i class="fa-solid fa-calculator"></i> السبحة الإلكترونية</button>
+    </div>
+
+    <div id="settingsBtn" class="settings-toggle" style="display: none;" onclick="toggleSidebar()">
+        <i class="fa-solid fa-sliders"></i>
+    </div>
+
+    <div id="sidebar" class="sidebar">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <span style="color: var(--gold); font-weight: 900;">إعدادات التلاوة والقراءة</span>
+            <i class="fa-solid fa-xmark" style="cursor: pointer; color: var(--gold);" onclick="toggleSidebar()"></i>
+        </div>
+
+        <div class="sidebar-item">
+            <label class="sidebar-label">اختيار القارئ:</label>
+            <select id="reciterSelect" onchange="if(currentSurahNum) fetchAyahs(currentSurahNum)">
+                <option value="ar.alafasy">مشاري العفاسي</option>
+                <option value="ar.husary">محمود الحصري</option>
+                <option value="ar.minshawi">محمد صديق المنشاوي</option>
+                <option value="ar.abdulsamad">عبد الباسط عبد الصمد</option>
+            </select>
+        </div>
+
+        <div class="sidebar-item">
+            <label class="sidebar-label">حجم الخط:</label>
+            <input type="range" min="20" max="60" value="32" oninput="changeFontSize(this.value)">
+        </div>
+
+        <div class="sidebar-item">
+            <label class="sidebar-label">نوع الخط:</label>
+            <select onchange="changeFontFamily(this.value)">
+                <option value="'Amiri'">خط أميري</option>
+                <option value="'Lateef'">خط لطيف</option>
+                <option value="'Scheherazade New'">خط شهرزاد</option>
+                <option value="'Tajawal'">خط تجول</option>
+            </select>
+        </div>
+
+        <div class="sidebar-item">
+            <label class="sidebar-label">سرعة القراءة (للسورة كاملة):</label>
+            <div class="control-grid">
+                <button class="speed-btn small-btn" onclick="changeSpeed(0.5, this)">0.5x</button>
+                <button class="speed-btn small-btn active" onclick="changeSpeed(1, this)">عادي</button>
+                <button class="speed-btn small-btn" onclick="changeSpeed(1.5, this)">1.5x</button>
+                <button class="speed-btn small-btn" onclick="changeSpeed(2, this)">2x</button>
+            </div>
+        </div>
+
+        <div class="sidebar-item">
+            <label class="sidebar-label">خيارات النص:</label>
+            <button class="small-btn" style="width:100%" id="tashkeelBtn" onclick="toggleTashkeel()">إخفاء التشكيل</button>
+        </div>
+
+        <div class="sidebar-item">
+            <label class="sidebar-label">نظام التكرار:</label>
+            <button class="small-btn" style="width:100%" id="repeatBtn" onclick="toggleRepeat()">تكرار السورة: غير مفعل</button>
+        </div>
+    </div>
+
+    <div id="quranSection" class="section">
+        <div class="top-bar">
+            <button class="icon-btn-gold" onclick="goToHome()"><i class="fa-solid fa-house"></i></button>
+            <div class="search-container">
+                <input type="text" id="surahSearch" placeholder="ابحث عن سورة..." oninput="handleSearch(this.value)" autocomplete="off">
+                <div id="suggestions"></div>
+            </div>
+            <button class="icon-btn-gold" onclick="playPrevAyah()"><i class="fa-solid fa-backward-step"></i></button>
+            <button id="playPauseBtn" onclick="togglePlayPause()"><i class="fa-solid fa-play"></i></button>
+            <button class="icon-btn-gold" onclick="playNextAyah()"><i class="fa-solid fa-forward-step"></i></button>
+        </div>
+
+        <div class="container">
+            <div style="background: var(--bg-glass); border: 2px solid var(--gold); border-radius: 25px; padding: 30px;">
+                <h2 id="surahHeader" style="color:var(--gold); font-family:'Amiri';">القرآن الكريم</h2>
+                <div id="qContent" class="ayah-text">اختر سورة للبدء...</div>
+            </div>
+        </div>
+        <audio id="quranAudio"></audio>
+    </div>
+
+    <script>
+    let allSurahs = [], ayahs = [], currentAyahIdx = 0, currentSurahNum = null, isRepeatSurah = false, showTashkeel = true, currentPlaybackRate = 1;
+    const audio = document.getElementById('quranAudio');
+
+    function cleanText(text) {
+        return text.replace(/^ال/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u0652]/g, '').trim();
+    }
+
+    function removeDiacritics(text) {
+        return text.replace(/[\u064B-\u0652]/g, "");
+    }
+
+    async function init() {
+        try {
+            const res = await fetch('https://api.alquran.cloud/v1/surah');
+            const data = await res.json();
+            allSurahs = data.data;
+        } catch(e) { console.error("Error loading", e); }
+    }
+
+    function handleSearch(q) {
+        const suggestionsBox = document.getElementById('suggestions');
+        suggestionsBox.innerHTML = '';
+        if (q.trim().length === 0) { suggestionsBox.style.display = 'none'; return; }
+        const searchTarget = cleanText(q.toLowerCase());
+        const filtered = allSurahs.filter(s => cleanText(s.name).includes(searchTarget) || s.englishName.toLowerCase().includes(searchTarget)).slice(0, 10);
+        if (filtered.length > 0) {
+            filtered.forEach(surah => {
+                const div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.innerHTML = `<span>${surah.name}</span>`;
+                div.onclick = () => { fetchAyahs(surah.number); document.getElementById('surahSearch').value = surah.name; suggestionsBox.style.display = 'none'; };
+                suggestionsBox.appendChild(div);
+            });
+            suggestionsBox.style.display = 'block';
+        } else { suggestionsBox.style.display = 'none'; }
+    }
+
+    async function fetchAyahs(n) {
+        currentSurahNum = n;
+        const rec = document.getElementById('reciterSelect').value;
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${n}/${rec}`);
+        const data = await res.json();
+        ayahs = data.data.ayahs;
+        document.getElementById('surahHeader').innerText = data.data.name;
+        renderAyahs();
+        selectAyah(0); 
+    }
+
+    function renderAyahs() {
+        const content = document.getElementById('qContent');
+        content.innerHTML = ayahs.map((a, i) => {
+            let text = showTashkeel ? a.text : removeDiacritics(a.text);
+            return `<span id="a-${i}" onclick="selectAyah(${i})" style="cursor:pointer">${text} ﴿${a.numberInSurah}﴾ </span>`;
+        }).join('');
+    }
+
+    function selectAyah(i) {
+        currentAyahIdx = i;
+        document.querySelectorAll('.ayah-text span').forEach(s => s.classList.remove('active-ayah'));
+        const act = document.getElementById(`a-${i}`);
+        if(act) { 
+            act.classList.add('active-ayah'); 
+            act.scrollIntoView({behavior:'smooth', block:'center'}); 
+        }
+        audio.src = ayahs[i].audio;
+        // الحفاظ على السرعة المختارة عند الانتقال لآية جديدة
+        audio.playbackRate = currentPlaybackRate; 
+        document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+    }
+
+    function playAyah(i) {
+        selectAyah(i);
+        audio.play();
+        document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-pause"></i>';
+    }
+
+    function changeFontSize(size) { document.getElementById('qContent').style.fontSize = size + 'px'; }
+    function changeFontFamily(font) { document.getElementById('qContent').style.fontFamily = font; }
+    
+    // تعديل السرعة لتكون متغيرة عالمياً
+    function changeSpeed(speed, btn) { 
+        currentPlaybackRate = speed;
+        audio.playbackRate = currentPlaybackRate;
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    // تعديل التكرار ليكون للسورة كاملة
+    function toggleRepeat() {
+        isRepeatSurah = !isRepeatSurah;
+        document.getElementById('repeatBtn').innerText = isRepeatSurah ? "تكرار السورة: مفعل" : "تكرار السورة: غير مفعل";
+        document.getElementById('repeatBtn').classList.toggle('active');
+    }
+
+    function toggleTashkeel() {
+        showTashkeel = !showTashkeel;
+        document.getElementById('tashkeelBtn').innerText = showTashkeel ? "إخفاء التشكيل" : "إظهار التشكيل";
+        renderAyahs();
+        const act = document.getElementById(`a-${currentAyahIdx}`);
+        if(act) act.classList.add('active-ayah');
+    }
+
+    function togglePlayPause() {
+        if(audio.paused) { 
+            audio.play(); 
+            document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-pause"></i>'; 
+        }
+        else { 
+            audio.pause(); 
+            document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; 
+        }
+    }
+
+    function playNextAyah() { 
+        if(currentAyahIdx + 1 < ayahs.length) {
+            playAyah(currentAyahIdx + 1);
+        } else {
+            // انتهاء السورة
+            if(isRepeatSurah) {
+                playAyah(0); // إعادة السورة من البداية
+            } else {
+                document.getElementById('playPauseBtn').innerHTML = '<i class="fa-solid fa-play"></i>';
+            }
+        }
+    }
+
+    function playPrevAyah() { if(currentAyahIdx > 0) playAyah(currentAyahIdx - 1); }
+    
+    function showSection(id) {
+        document.getElementById('mainMenu').style.display = 'none';
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.getElementById('settingsBtn').style.display = (id === 'quranSection') ? 'flex' : 'none';
+    }
+    
+    function goToHome() { location.reload(); }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
+
+    // التحكم بالسرعة والتكرار عند انتهاء الآية
+    audio.onended = () => {
+        playNextAyah();
+    };
+
+    init();
+    </script>
+</body>
+</html>
